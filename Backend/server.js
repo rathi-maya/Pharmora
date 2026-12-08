@@ -3,6 +3,9 @@ import mongoose from "mongoose"
 import dotenv from "dotenv"
 import cors from "cors"
 
+import medicineRoutes from "./routes/medicineRoutes.js";
+import batchRoutes from "./routes/batchRoutes.js";
+
 dotenv.config()
 
 const app = express();
@@ -16,6 +19,10 @@ mongoose.connect(process.env.MONGO_URL).then(()=>{
 }).catch((error)=>{
     console.log("Connection failed", error);
 })
+
+app.use("/api/medicines", medicineRoutes);
+
+app.use("/api/batches", batchRoutes)
 
 app.listen(3000,()=>{
  console.log("Server Running Successfully");
