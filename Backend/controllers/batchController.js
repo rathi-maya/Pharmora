@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Batch from "../models/Batch.js"
 import Medicine from "../models/Medicine.js"
 
@@ -27,10 +28,16 @@ export const addBatch = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+    if (error.name === "ValidationError") {
+        return res.status(400).json({
             message: error.message
         });
     }
+
+    res.status(500).json({
+        message: error.message
+    });
+}
 };
 
 //retrieve all batch
@@ -55,6 +62,12 @@ export const getBatchById =  async(req,res)=>{
     try{
      const {id} = req.params;
 
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid medicine ID"
+            });
+        }
+
      const batch = await Batch.findById(id);
 
      if(!batch){
@@ -77,6 +90,12 @@ export const getBatchById =  async(req,res)=>{
 export const updateBatch = async(req,res)=>{
     try{
         const {id}= req.params;
+
+         if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid medicine ID"
+            });
+        }
 
         const batch = await Batch.findByIdAndUpdate(
             id, 
@@ -108,6 +127,12 @@ export const updateBatch = async(req,res)=>{
 export const deleteBatch = async(req,res)=>{
     try{
         const {id} = req.params;
+
+         if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid medicine ID"
+            });
+        }
 
         const batch = Batch.findByIdAndDelete(id);
         if(!batch){

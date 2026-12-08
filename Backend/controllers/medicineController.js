@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Medicine from "../models/Medicine.js";
 import Batch from "../models/Batch.js";
 import { getStockSummaryData } from "../utils/stockUtils.js";
@@ -45,6 +46,12 @@ export const getMedicineById = async (req, res) => {
   try {
     const { id } = req.params;
 
+     if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid medicine ID"
+            });
+        }
+
     const medicine = await Medicine.findById(id);
 
     if (!medicine) {
@@ -66,6 +73,12 @@ export const getMedicineById = async (req, res) => {
 export const updateMedicine = async (req, res) => {
   try {
     const { id } = req.params;
+
+     if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid medicine ID"
+            });
+        }
 
     const medicine = await Medicine.findByIdAndUpdate(id, req.body, {
       new: true,
@@ -92,6 +105,12 @@ export const deleteMedicine = async (req, res) => {
   try {
     const { id } = req.params;
 
+     if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid medicine ID"
+            });
+        }
+
     const medicine = await Medicine.findByIdAndDelete(id);
 
     if (!medicine) {
@@ -99,6 +118,9 @@ export const deleteMedicine = async (req, res) => {
         message: "Medicine not found",
       });
     }
+
+    await Batch.deleteMany({medicineId: id})
+
     return res.send(200).json({
       message: "Medicine deleted succesfully",
       medicine,
@@ -136,6 +158,53 @@ export const getLowStockMedicines = async (req, res) => {
         res.status(200).json({
             count: lowStock.length,
             lowStock
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+export const getDashboardSummary = async (req, res) => {
+    try {
+        // 1. Total medicines
+        const totalMedicines = await Medicine.countDocuments();
+
+        // 2. Total stock
+        const batches = await Batch.find();
+
+        const totalStock = batches.reduce(
+            (total, batch) => total + batch.quantity,
+            0
+        );
+
+        // 3. Low stock count
+        const stockSummary = await getStockSummaryData();
+
+        const lowStockCount = stockSummary.filter(
+            (medicine) => medicine.totalStock < medicine.minimumStock
+        ).length;
+
+        // 4. Soon-to-expire count
+        const today = new Date();
+
+        const fourMonthsLater = new Date();
+        fourMonthsLater.setMonth(fourMonthsLater.getMonth() + 4);
+
+        const expiryCount = await Batch.countDocuments({
+            expiryDate: {
+                $gte: today,
+                $lte: fourMonthsLater
+            }
+        });
+
+        res.status(200).json({
+            totalMedicines,
+            totalStock,
+            lowStockCount,
+            expiryCount
         });
 
     } catch (error) {
