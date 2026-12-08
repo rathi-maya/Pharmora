@@ -1,6 +1,6 @@
 import mongoose from "mongoose"
 
-const medicineSchema = new moongose.Schema({
+const medicineSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true,
@@ -12,8 +12,12 @@ const medicineSchema = new moongose.Schema({
     },
     manufacturer: {
         type: String
+    },
+    minimumStock: {
+        type: Number,
+        default: 10,
+        min: 0
     }
-
 })
 
 
