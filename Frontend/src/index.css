@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+:root {
+  /* Brand */
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-light: #60A5FA;
+  --primary-soft: #EFF6FF;
+
+  /* Layout */
+  --background: #F4F7FC;
+  --surface: #FFFFFF;
+  --sidebar: #172B4D;
+
+  /* Text */
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+
+  /* Borders */
+  --border: #E2E8F0;
+
+  /* Status */
+  --success: #16A34A;
+  --warning: #F59E0B;
+  --danger: #DC2626;
+  --info: #0EA5E9;
+
+  /* Effects */
+  --radius: 12px;
+}
+
+/* body {
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+button {
+  background: var(--primary);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+} */
