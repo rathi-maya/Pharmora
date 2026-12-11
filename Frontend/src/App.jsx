@@ -1,5 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 
+import MainLayout from './layouts/MainLayout'
+
 import Dashboard from './pages/Dashboard'
 import Medicines from './pages/Medicines'
 import AddMedicines from './pages/AddMedicine'
@@ -9,11 +11,13 @@ import LowStock from './pages/LowStock'
 function App() {
   return (
     <Routes>
+      <Route element={<MainLayout/>}>
       <Route path='/' element={<Dashboard />} />
       <Route path='/medicines' element={<Medicines />} />
       <Route path='/medicines/add' element={<AddMedicines />} />
       <Route path='/expiry-alerts' element={<ExpiryAlert />} />
       <Route path='/low-stock' element={<LowStock />} />
+      </Route>
     </Routes>
   )
 }
