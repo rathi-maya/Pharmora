@@ -1,6 +1,6 @@
-import React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import api from "../services/api";
+import {useParams} from "react-router-dom"
 
 function AddMedicine() {
 
@@ -13,22 +13,63 @@ function AddMedicine() {
   expiryDate: ""
 });
 
+const { id } = useParams();
+
+useEffect(()=>{
+  if(id){
+    const fetchMedicine = async()=>{
+        try {
+        const response = await api.get(`/medicines/${id}`);
+
+        const medicine = response.data.medicine;
+        
+        setFormData((prev)=>({
+          ...prev,
+          name: medicine.name,
+          category: medicine.category,
+          manufacturer: medicine.manufacturer,
+        }))
+
+    }catch(error){
+ console.error("Error fetching medicine:", error);
+    }
+  }
+  fetchMedicine()
+}
+}, [id])
+
 const handleSubmit = async(e)=>{
   e.preventDefault();
+
+  
   if (
   !formData.name.trim() ||
   !formData.category ||
   !formData.manufacturer.trim() ||
+  (!id && (
   !formData.batchNumber.trim() ||
   !formData.expiryDate ||
   formData.quantity === "" ||
   Number(formData.quantity) <= 0
+  ))
+
+  
 ) {
   alert("Please fill all fields with valid values");
   return;
 }
 
 try{
+
+  if(id){
+    await api.put(`/medicines/${id}`,{
+      name: formData.name,
+      category: formData.category,
+      manufacturer: formData.manufacturer
+    })
+      alert("Medicine updated successfully!");
+  }
+  else{
   const response = await api.get("/medicines");
 
   const existingMedicine = response.data.medicines.find((medicine)=>
@@ -63,18 +104,18 @@ setFormData({
   quantity: "",
   expiryDate: ""
 });
+  }
 }catch(error){
   console.error("Error adding medicine: ", error);
   alert("Failed to add Medicine. Please try again")
 }
-  
 }
 
   return (
     <div className="">
-      <h1 className="text-3xl font-bold text-(--text-primary)">Add Medicine</h1>
+      <h1 className="text-3xl font-bold text-(--text-primary)">{id ? "Edit Medicine" : "Add Medicine"}</h1>
       <p className="mt-1 text-sm text-(--text-secondary)">
-        Add a new medicine to your inventory
+        {id? "Update the medicine details in your inventory" : "Add a new medicine to your inventory"}
       </p>
       <div className="mt-8 max-w-2xl rounded-xl border border-(--border) bg-(--surface) p-6">
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -110,9 +151,30 @@ setFormData({
               className="w-full rounded-lg border border-(--border) px-4 py-3 text-sm outline-none focus:border-(--primary)"
             />
           </div>
+          
+          {id!==undefined && (
+                   <div>
+            <label className="mb-2 block text-sm font-medium text-(--text-primary)">
+              Category
+            </label>
 
+            <select className="w-full rounded-lg border border-(--border) bg-(--surface) px-4 py-3 text-sm outline-none focus:border-(--primary)"
+            value={formData.category}
+            onChange={(e)=>{
+              setFormData({...formData, category: e.target.value})
+            }}
+            >
+              <option value="">Select category</option>
+              <option value="general">General</option>
+              <option value="alergy">Allergy</option>
+            </select>
+          </div>
+          )}
           {/* Batch details */}
+
+          {id=== undefined && (
           <div className="border-t border-(--border) pt-5">
+            
             <h2 className="text-lg font-semibold text-(--text-primary)">
               Batch Details
             </h2>
@@ -171,6 +233,7 @@ setFormData({
                   className="w-full rounded-lg border border-(--border) px-4 py-3 text-sm outline-none focus:border-(--primary)"
                 />
               </div>
+              
 
               {/* category */}
               <div>
@@ -190,12 +253,16 @@ setFormData({
             </select>
           </div>
             </div>
+            </div>
+                )}
+
+       {/* button */}
             <div className="flex items-center gap-3 border-t border-(--border) pt-5">
   <button
     type="submit"
     className="rounded-lg bg-(--primary) px-6 py-3 text-sm font-medium text-white hover:bg-(--primary-hover)"
   >
-    + Add Medicine
+    {id? "Update Medicine" : "Add Medicine"}
   </button>
 
   <button
@@ -205,9 +272,11 @@ setFormData({
     Reset
   </button>
 </div>
+           </form>
           </div>
-        </form>
-      </div>
+
+       
+      
     </div>
   );
 }

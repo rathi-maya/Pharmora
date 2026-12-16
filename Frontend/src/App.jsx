@@ -18,6 +18,8 @@ function App() {
       <Route path='/medicines/add' element={<AddMedicines />} />
       <Route path='/expiry-alerts' element={<ExpiryAlert />} />
       <Route path='/low-stock' element={<LowStock />} />
+      <Route path="/medicines/edit/:id" element={<AddMedicines />} />
+      
       </Route>
     </Routes>
   )

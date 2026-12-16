@@ -1,12 +1,15 @@
 import React from "react";
 import { useState, useEffect } from "react";
 import api from "../services/api";
+import { useNavigate } from "react-router-dom";
 
 function Medicines() {
   const [medicines, setMedicines] = useState([]);
   const [stockSummary, setStockSummary] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchMedicines = async () => {
@@ -87,13 +90,15 @@ function Medicines() {
                     )?.totalStock ?? 0}
                   </td>
                   <td className="p-4">
-                    <button className="text-(--primary)">Edit</button>
+                    <button onClick={()=> navigate(`/medicines/edit/${medicine._id}`)  
+                  }
+                
+                    className="text-(--primary)">Edit</button>
                   </td>
                 </tr>
               ))}
             </thead>
 
-            <tbody></tbody>
           </table>
         </div>
       </div>
