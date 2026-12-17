@@ -150,7 +150,6 @@ export const getStockSummary = async (req, res) => {
 export const getLowStockMedicines = async (req, res) => {
     try {
         const stockSummary = await getStockSummaryData();
-        console.log("Dashboard API called");
 
         const lowStock = stockSummary.filter(
             (medicine) => medicine.totalStock < medicine.minimumStock

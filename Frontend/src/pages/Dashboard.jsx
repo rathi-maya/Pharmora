@@ -57,7 +57,7 @@ function Dashboard() {
 
         <StatCard
           title={"Low Stock"}
-          value={dashboardData?.LowStockCard ?? 0}
+          value={dashboardData?.lowStockCount ?? 0}
           icon={<AlertTriangle size={22} />}
           color="bg-orange-100 text-orange-600"
         />
