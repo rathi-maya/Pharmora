@@ -8,6 +8,7 @@ import Medicines from './pages/Medicines'
 import AddMedicines from './pages/AddMedicine'
 import ExpiryAlert from './pages/ExpiryAlerts'
 import LowStock from './pages/LowStock'
+import ImportCSV from "./pages/ImportCSV"
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
       <Route path='/expiry-alerts' element={<ExpiryAlert />} />
       <Route path='/low-stock' element={<LowStock />} />
       <Route path="/medicines/edit/:id" element={<AddMedicines />} />
+      <Route path="/import-csv" element={<ImportCSV />} />
       
       </Route>
     </Routes>
