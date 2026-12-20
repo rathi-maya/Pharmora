@@ -2,6 +2,7 @@ import React from "react";
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import { useNavigate } from "react-router-dom";
+import { Plus, FileSpreadsheet } from "lucide-react";
 
 function Medicines() {
   const [medicines, setMedicines] = useState([]);
@@ -39,6 +40,8 @@ function Medicines() {
 });
   return (
     <div className="space-y-6">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between"
+      >
       <div>
         <h1 className="text-2xl font-bold text-(--text-primary)">
           All Medicines
@@ -46,6 +49,21 @@ function Medicines() {
         <p className="mt-1 text-sm text-(--text-secondary)">
           Manage your pharamacy medicines and stock
         </p>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <button
+        onClick={()=> navigate("/medicines/add")} className="flex items justify-center gap-2 rounded-lg bg-(--primary) px-5 py-3 text-sm font-medium text-white transition hover:bg-(--primary-hover)" >
+          <Plus size={18}/>Add Medicine</button>
+
+        <button onClick={()=> navigate("/import-csv")}
+          className="flex items-center justify-center gap-2 rounded-lg border border-(--primary) bg-(--surface) px-5 py-3 text-sm font-medium text-(--primary) transition hover:bg-(--primary-soft)">
+             <FileSpreadsheet size={18}/>
+             Import CSV
+        </button>
+      </div>
+    
+      </div>
+
         <div className="py-5 relative">
           <input
             type="text"
@@ -101,7 +119,7 @@ function Medicines() {
 
           </table>
         </div>
-      </div>
+    
     </div>
   );
 }
