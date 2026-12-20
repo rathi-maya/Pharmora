@@ -4,7 +4,8 @@ import {
   Pill,
   PlusCircle,
   CalendarClock,
-  PackageX
+  PackageX,
+  FileSpreadsheet
 } from 'lucide-react'
 
 function Sidebar() {
@@ -17,7 +18,7 @@ function Sidebar() {
     }`
 
   return (
-    <aside className="w-64 shrink-0 min-h-screen bg-(--sidebar) text-white p-5">
+   <aside className="hidden w-64 shrink-0 min-h-screen bg-(--sidebar) p-5 text-white md:block">
 
       {/* Logo */}
       <h2 className="text-2xl font-bold tracking-wide mb-10">
@@ -40,6 +41,11 @@ function Sidebar() {
   <NavLink to="/medicines/add" className={navClass}>
     <PlusCircle size={20} />
     <span>Add Medicine</span>
+  </NavLink>
+
+   <NavLink to="/import-csv" className={navClass}>
+    <FileSpreadsheet size={20} />
+    <span>Import CSV</span>
   </NavLink>
 
   <NavLink to="/expiry-alerts" className={navClass}>
