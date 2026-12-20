@@ -24,7 +24,7 @@ app.use("/api/medicines", medicineRoutes);
 
 app.use("/api/batches", batchRoutes)
 
-app.listen(5000,()=>{
+app.listen(5000, '0.0.0.0', ()=>{
  console.log("Server Running Successfully");
 })
 
