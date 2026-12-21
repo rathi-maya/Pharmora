@@ -2,28 +2,100 @@
 import React, { useRef, useState } from "react";
 import Papa from "papaparse";
 
+import {
+  validateHeaders,
+  validateRequiredFields,
+  validateQuantity,
+  validateExpiryDate,
+  validateMinimumStock
+} from "../utils/csvValidation";
+
 function ImportCSV() {
-  const [importType, setImportType] = useState("sales");
+  const [importType, setImportType] = useState("stock");
   const [selectedFile, setSelectedFile] = useState(null);
   const [csvData, setCsvData] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [parseError, setParseError] = useState("");
 
   const fileInputRef = useRef(null);
 
-  // CSV file handling
   const handleFile = (file) => {
     if (!file || !file.name.toLowerCase().endsWith(".csv")) {
-      alert("Please select a valid CSV file.");
-      return;
+      setParseError("Please select a valid CSV file.");
+setSelectedFile(null);
+setCsvData([]);
+return;
+    
     }
-
+    setParseError("");
     setSelectedFile(file);
 
     Papa.parse(file, {
       header: true,
       skipEmptyLines: true,
       complete: (result) => {
-        setCsvData(result.data);
+        if(result.errors.length >0){
+          setParseError("Unable to parse CSV file. Please check the file format")
+ setCsvData(result.data);
+          setCsvData([]);
+          return;
+        }
+        const headers = result.meta.fields;
+      
+        if(
+           !headers ||
+  headers.length === 0 ||
+  headers.some((header) => !header.trim())
+        ){
+          setParseError("CSV contains invalid or empy coloumn headers.");
+          setCsvData([])
+          return;
+        }
+
+        if(importType === "stock"){
+          const headerError = validateHeaders(headers);
+          const requriedFieldsError = validateRequiredFields(result.data);
+          const quantityError = validateQuantity(result.data)
+          const expiryDateError = validateExpiryDate(result.data)
+          const minimumStockError = validateMinimumStock(result.data)
+          console.log(minimumStockError)
+
+            if(headerError){
+            setParseError(headerError);
+            setCsvData([]);
+            return;
+          }
+
+          if(requriedFieldsError){
+            setParseError(requriedFieldsError);
+            setCsvData([])
+            return;
+          }
+          
+          if(quantityError){
+            setParseError(quantityError);
+            setCsvData([])
+            return;
+          }
+
+          if(expiryDateError){
+            setParseError(expiryDateError);
+            setCsvData([])
+            return;
+          }
+
+          if(minimumStockError){
+            setParseError(minimumStockError)
+            setCsvData([])
+            return;
+          }
+  }
+        setParseError("");
+        const processedData = result.data.map((row)=>({
+          ...row,
+          "Minimum Stock": row["Minimum Stock"]?.trim() || 10
+        }))
+        setCsvData(processedData)
       },
     });
   };
@@ -32,6 +104,7 @@ function ImportCSV() {
   const removeFile = () => {
     setSelectedFile(null);
     setCsvData([]);
+    setParseError("");
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -204,7 +277,11 @@ function ImportCSV() {
             hidden
             onChange={(e) => handleFile(e.target.files[0])}
           />
-
+            {parseError && (
+  <p className="mt-3 text-sm text-(--danger)">
+    {parseError}
+  </p>
+)}
         </div>
 
         {/* Selected File */}
