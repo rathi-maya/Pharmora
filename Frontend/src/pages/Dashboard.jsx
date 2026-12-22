@@ -11,24 +11,45 @@ function Dashboard() {
   const [expiryAlerts, setExpiryAlerts] = useState([]);
   const [lowStock, setLowStock] = useState([]);
 
+  const [expiryError, setExpiryError] = useState("");
+const [lowStockError, setLowStockError] = useState("");
+
+const [expiryLoading, setExpiryLoading] = useState(true);
+const [lowStockLoading, setLowStockLoading] = useState(true);
+
   console.log(lowStock);
 
   useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        const response = await api.get("/medicines/dashboard-summary");
-        setDashboardData(response.data);
+   const fetchDashboard = async () => {
+  try {
+    const response = await api.get("/medicines/dashboard-summary");
+    setDashboardData(response.data);
+  } catch (error) {
+    console.error("Error fetching dashboard:", error);
+  }
 
-        const expiryResponse = await api.get("/batches/expiry-alerts");
-        setExpiryAlerts(expiryResponse.data.expiryAlerts);
+  try {
+    const expiryResponse = await api.get("/batches/expiry-alerts");
+    setExpiryAlerts(expiryResponse.data.expiryAlerts);
+  } catch (error) {
+    console.error("Error fetching expiry alerts:", error);
+    setExpiryError("Failed to load expiry alerts.");
+  } finally {
+    setExpiryLoading(false);
+  }
 
-        const lowStockResponse = await api.get("/medicines/low-stock");
-        setLowStock(lowStockResponse.data.lowStock);
-      } catch (error) {
-        console.error("Error fetching dashboard:", error);
-      }
-    };
-    fetchDashboard();
+  try {
+    const lowStockResponse = await api.get("/medicines/low-stock");
+    setLowStock(lowStockResponse.data.lowStock);
+  } catch (error) {
+    console.error("Error fetching low stock:", error);
+    setLowStockError("Failed to load low stock medicines.");
+  } finally {
+    setLowStockLoading(false);
+  }
+};
+
+fetchDashboard();
   }, []);
 
   return (
@@ -80,16 +101,26 @@ function Dashboard() {
             </span>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {expiryAlerts.map((alert) => (
-              <AlertCard
-                key={alert._id}
-                name={alert.medicineId.name}
-                batchNumber={alert.batchNumber}
-                expiryDate={alert.expiryDate}
-                quantity={alert.quantity}
-              />
-            ))}
-          </div>
+  {expiryLoading ? (
+    <p className="text-sm text-(--text-secondary)">Loading...</p>
+  ) : expiryError ? (
+    <ErrorMessage message={expiryError} />
+  ) : expiryAlerts.length === 0 ? (
+    <p className="text-sm text-(--text-secondary)">
+      No expiry alerts found.
+    </p>
+  ) : (
+    expiryAlerts.map((alert) => (
+      <AlertCard
+        key={alert._id}
+        name={alert.medicineId.name}
+        batchNumber={alert.batchNumber}
+        expiryDate={alert.expiryDate}
+        quantity={alert.quantity}
+      />
+    ))
+  )}
+</div>
         </div>
 
         <div className="space-y-4">
@@ -103,14 +134,24 @@ function Dashboard() {
             </span>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {lowStock.map((medicine) => (
-              <LowStockCard
-                key={medicine.medicineId}
-                name={medicine.name}
-                totalStock={medicine.totalStock}
-                minimumStock={medicine.minimumStock}
-              />
-            ))}
+          {lowStockLoading ? (
+  <p className="text-sm text-(--text-secondary)">Loading...</p>
+) : lowStockError ? (
+  <ErrorMessage message={lowStockError} />
+) : lowStock.length === 0 ? (
+  <p className="text-sm text-(--text-secondary)">
+    No low stock medicines found.
+  </p>
+) : (
+  lowStock.map((medicine) => (
+    <LowStockCard
+      key={medicine.medicineId}
+      name={medicine.name}
+      totalStock={medicine.totalStock}
+      minimumStock={medicine.minimumStock}
+    />
+  ))
+)}
           </div>
         </div>
       </div>
