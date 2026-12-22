@@ -18,8 +18,7 @@ function Sidebar() {
     }`
 
   return (
-   <aside className="hidden w-64 shrink-0 min-h-screen bg-(--sidebar) p-5 text-white md:block">
-
+   <aside className="hidden fixed left-0 top-0 w-64 h-screen shrink-0 bg-(--sidebar) p-5 text-white md:block">
       {/* Logo */}
       <h2 className="text-2xl font-bold tracking-wide mb-6">
         Pharmora
