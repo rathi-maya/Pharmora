@@ -1,6 +1,7 @@
 
 import React, { useRef, useState } from "react";
 import Papa from "papaparse";
+import api from "../services/api"
 
 import {
   validateHeaders,
@@ -100,6 +101,21 @@ return;
     });
   };
 
+  const handleImport = async () =>{
+    try{
+      const response = await api.post("/import/stock",{
+        importType,
+        medicines: csvData
+      })
+
+      alert(
+  `${response.data.message}\n\nAdded: ${response.data.addedCount}\nUpdated: ${response.data.updatedCount}\nSkipped: ${response.data.skippedCount}`
+);
+    }catch(error){
+      console.log("Import failed: ", error);
+    }
+  }
+
   // Remove selected file
   const removeFile = () => {
     setSelectedFile(null);
@@ -135,7 +151,7 @@ return;
         {/* Sales Data */}
         <div
           onClick={() => {
-            setImportType("sales");
+            setImportType("update");
             removeFile();
           }}
           className={`flex cursor-pointer items-center gap-5 rounded-2xl border p-5 transition-all ${
@@ -154,7 +170,7 @@ return;
                   : "text-(--text-primary)"
               }`}
             >
-              Sales Data
+             Update Data
             </h2>
 
             <p className="mt-1 text-sm text-(--text-secondary)">
@@ -162,7 +178,7 @@ return;
             </p>
           </div>
 
-          {importType === "sales" && (
+          {importType === "update" && (
             <span className="text-2xl text-(--primary)">✓</span>
           )}
         </div>
@@ -211,8 +227,8 @@ return;
         <div className="mb-6 flex items-center justify-between gap-3">
 
           <h2 className="flex items-center gap-2 text-lg font-semibold text-(--text-primary)">
-            {importType === "sales"
-              ? "📉 Sales Data"
+            {importType === "Update"
+              ? "📉 Update Data"
               : "📦 Stock / Add Medicine"}
           </h2>
 
@@ -320,10 +336,11 @@ return;
         <button
           type="button"
           disabled={!selectedFile}
+           onClick={handleImport}
           className="rounded-xl bg-(--primary) px-6 py-3 font-medium text-white transition hover:bg-(--primary-hover) disabled:cursor-not-allowed disabled:opacity-40"
         >
           ↑ Upload{" "}
-          {importType === "sales" ? "Sales Data" : "Stock Data"}
+          {importType === "stock" ? "Stock Data" : "Update Data"}
         </button>
 
       </div>
