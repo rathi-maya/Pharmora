@@ -11,7 +11,8 @@ const medicineSchema = new mongoose.Schema({
         required: true
     },
     manufacturer: {
-        type: String
+        type: String,
+        default: ""
     },
     minimumStock: {
         type: Number,

@@ -5,6 +5,7 @@ import cors from "cors"
 
 import medicineRoutes from "./routes/medicineRoutes.js";
 import batchRoutes from "./routes/batchRoutes.js";
+import importRoutes from "./routes/importRoutes.js";
 
 dotenv.config()
 
@@ -23,6 +24,8 @@ mongoose.connect(process.env.MONGO_URL).then(()=>{
 app.use("/api/medicines", medicineRoutes);
 
 app.use("/api/batches", batchRoutes)
+
+app.use("/api/import", importRoutes);
 
 app.listen(5000, '0.0.0.0', ()=>{
  console.log("Server Running Successfully");
